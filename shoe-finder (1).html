@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLE MATCH — Find Your Perfect Shoe</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f0;
+    --muted: #888;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  header {
+    padding: 32px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(20px);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--white);
+  }
+
+  .logo span { color: var(--accent); }
+
+  .header-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 80px 48px 60px;
+    max-width: 900px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 10vw, 120px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+
+  h1 .outline {
+    -webkit-text-stroke: 1px var(--white);
+    color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 480px;
+    line-height: 1.7;
+  }
+
+  /* QUIZ CONTAINER */
+  .quiz-wrapper {
+    padding: 0 48px 80px;
+  }
+
+  .step {
+    display: none;
+    animation: fadeSlide 0.4s ease forwards;
+  }
+
+  .step.active { display: block; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 48px;
+    max-width: 600px;
+  }
+
+  .progress-segment {
+    height: 3px;
+    flex: 1;
+    background: var(--border);
+    border-radius: 2px;
+    transition: background 0.3s ease;
+  }
+
+  .progress-segment.done { background: var(--accent); }
+  .progress-segment.active { background: var(--accent2); }
+
+  /* QUESTION */
+  .question-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .question-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 40px;
+    line-height: 1.1;
+  }
+
+  /* OPTIONS GRID */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    max-width: 900px;
+  }
+
+  .option-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .option-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .option-card:hover::before { opacity: 0.05; }
+
+  .option-card.selected {
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+
+  .option-card.selected::before { opacity: 0.08; }
+
+  .option-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    display: block;
+    position: relative;
+    z-index: 1;
+  }
+
+  .option-title {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--white);
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .option-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    position: relative;
+    z-index: 1;
+  }
+
+  .selected-check {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+
+  .option-card.selected .selected-check {
+    display: flex;
+  }
+
+  .selected-check svg {
+    width: 10px;
+    height: 10px;
+    stroke: #000;
+    stroke-width: 3;
+  }
+
+  /* BUDGET SLIDER */
+  .budget-display {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    line-height: 1;
+  }
+
+  .budget-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    max-width: 500px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    margin-bottom: 16px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(232,255,71,0.4);
+  }
+
+  .range-labels {
+    display: flex;
+    justify-content: space-between;
+    max-width: 500px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* BRAND TOGGLES */
+  .brand-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 700px;
+  }
+
+  .brand-pill {
+    padding: 12px 28px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    background: var(--surface);
+    color: var(--muted);
+  }
+
+  .brand-pill:hover {
+    border-color: var(--accent);
+    color: var(--white);
+  }
+
+  .brand-pill.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  /* NAV BUTTONS */
+  .nav-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 48px;
+    align-items: center;
+  }
+
+  .btn-next {
+    padding: 16px 40px;
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-next:hover {
+    background: var(--white);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 30px rgba(232,255,71,0.3);
+  }
+
+  .btn-next:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .btn-back {
+    padding: 16px 24px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-back:hover {
+    color: var(--white);
+    border-color: var(--white);
+  }
+
+  /* RESULTS */
+  #results {
+    display: none;
+    padding: 0 48px 80px;
+    animation: fadeSlide 0.5s ease forwards;
+  }
+
+  .results-header {
+    margin-bottom: 48px;
+  }
+
+  .results-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .results-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 6vw, 72px);
+    letter-spacing: 1px;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .results-sub {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .shoes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+
+  .shoe-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .shoe-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .shoe-card.top-pick::before {
+    content: 'TOP PICK';
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    background: var(--accent);
+    color: #000;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    z-index: 2;
+  }
+
+  .shoe-image-area {
+    height: 180px;
+    background: linear-gradient(135deg, var(--surface2), var(--border));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shoe-image-area::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.4) 100%);
+  }
+
+  .shoe-body {
+    padding: 24px;
+  }
+
+  .shoe-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .shoe-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+
+  .shoe-price {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .shoe-foam {
+    display: inline-block;
+    background: rgba(232,255,71,0.1);
+    border: 1px solid rgba(232,255,71,0.2);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+  }
+
+  .shoe-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .shoe-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  .tag {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .shoe-rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .stars { color: var(--accent); font-size: 14px; }
+
+  .rating-score {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--white);
+  }
+
+  .rating-count {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .btn-shop {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .btn-shop:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  /* SUMMARY BAR */
+  .summary-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 40px;
+    max-width: 900px;
+  }
+
+  .summary-item { display: flex; flex-direction: column; gap: 4px; }
+
+  .summary-key {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .summary-val {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--white);
+  }
+
+  /* RESTART */
+  .btn-restart {
+    padding: 16px 40px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 1px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 16px;
+  }
+
+  .btn-restart:hover {
+    color: var(--white);
+    border-color: var(--white);
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 48px;
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 24px;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SOLE<span>MATCH</span></div>
+  <div class="header-tag">AI Shoe Finder v1.0</div>
+</header>
+
+<div id="quiz-section">
+  <div class="hero">
+    <div class="hero-eyebrow">Precision Matching</div>
+    <h1>FIND YOUR<br><span class="outline">PERFECT</span><br>SOLE</h1>
+    <p class="hero-sub">Answer 5 quick questions and we'll match you with the best foam-cushioned shoes from Nike, Adidas, and more.</p>
+  </div>
+
+  <div class="quiz-wrapper">
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-segment active" id="seg0"></div>
+      <div class="progress-segment" id="seg1"></div>
+      <div class="progress-segment" id="seg2"></div>
+      <div class="progress-segment" id="seg3"></div>
+      <div class="progress-segment" id="seg4"></div>
+    </div>
+
+    <!-- STEP 1: USE CASE -->
+    <div class="step active" id="step-0">
+      <div class="question-label">Question 01 / 05</div>
+      <div class="question-text">What will you<br>mainly use them for?</div>
+      <div class="options-grid">
+        <div class="option-card" onclick="select(this, 0, 'running')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">🏃</span>
+          <div class="option-title">Running</div>
+          <div class="option-desc">Road runs, training, races, cardio sessions</div>
+        </div>
+        <div class="option-card" onclick="select(this, 0, 'walking')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">🚶</span>
+          <div class="option-title">Walking / Everyday</div>
+          <div class="option-desc">Daily errands, commuting, all-day comfort</div>
+        </div>
+        <div class="option-card" onclick="select(this, 0, 'basketball')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">🏀</span>
+          <div class="option-title">Basketball</div>
+          <div class="option-desc">Court play, lateral movement, high-impact</div>
+        </div>
+        <div class="option-card" onclick="select(this, 0, 'training')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">🏋️</span>
+          <div class="option-title">Training / Gym</div>
+          <div class="option-desc">Lifting, HIIT, cross-training workouts</div>
+        </div>
+        <div class="option-card" onclick="select(this, 0, 'casual')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">✨</span>
+          <div class="option-title">Casual / Fashion</div>
+          <div class="option-desc">Style-forward, streetwear, social outings</div>
+        </div>
+        <div class="option-card" onclick="select(this, 0, 'hiking')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">🥾</span>
+          <div class="option-title">Trail / Hiking</div>
+          <div class="option-desc">Outdoor terrain, trails, nature walks</div>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn-next" id="next-0" onclick="nextStep(1)" disabled>Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: BRAND -->
+    <div class="step" id="step-1">
+      <div class="question-label">Question 02 / 05</div>
+      <div class="question-text">Which brands<br>do you prefer?</div>
+      <div class="brand-grid" id="brandGrid">
+        <div class="brand-pill" onclick="toggleBrand(this, 'Nike')">Nike</div>
+        <div class="brand-pill" onclick="toggleBrand(this, 'Adidas')">Adidas</div>
+        <div class="brand-pill" onclick="toggleBrand(this, 'New Balance')">New Balance</div>
+        <div class="brand-pill" onclick="toggleBrand(this, 'HOKA')">HOKA</div>
+        <div class="brand-pill" onclick="toggleBrand(this, 'Brooks')">Brooks</div>
+        <div class="brand-pill" onclick="toggleBrand(this, 'ASICS')">ASICS</div>
+        <div class="brand-pill" onclick="toggleBrand(this, 'Saucony')">Saucony</div>
+        <div class="brand-pill" onclick="toggleBrand(this, 'Any')">No Preference</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="nextStep(0)">← Back</button>
+        <button class="btn-next" id="next-1" onclick="nextStep(2)" disabled>Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: BUDGET -->
+    <div class="step" id="step-2">
+      <div class="question-label">Question 03 / 05</div>
+      <div class="question-text">What's your<br>budget?</div>
+      <div class="budget-display" id="budgetDisplay">$150</div>
+      <div class="budget-label">max per pair</div>
+      <input type="range" min="60" max="300" value="150" step="10" id="budgetSlider" oninput="updateBudget(this.value)">
+      <div class="range-labels"><span>$60</span><span>$300</span></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="nextStep(1)">← Back</button>
+        <button class="btn-next" onclick="nextStep(3)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: FOOT FEEL -->
+    <div class="step" id="step-3">
+      <div class="question-label">Question 04 / 05</div>
+      <div class="question-text">How do you like<br>your cushion?</div>
+      <div class="options-grid">
+        <div class="option-card" onclick="select(this, 3, 'plush')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">☁️</span>
+          <div class="option-title">Plush & Soft</div>
+          <div class="option-desc">Maximum cushion, sink-in comfort, marshmallow feel</div>
+        </div>
+        <div class="option-card" onclick="select(this, 3, 'responsive')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">⚡</span>
+          <div class="option-title">Responsive & Bouncy</div>
+          <div class="option-desc">Energy return, springy, snappy transitions</div>
+        </div>
+        <div class="option-card" onclick="select(this, 3, 'firm')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">🎯</span>
+          <div class="option-title">Firm & Stable</div>
+          <div class="option-desc">Ground feel, control, structured support</div>
+        </div>
+        <div class="option-card" onclick="select(this, 3, 'balanced')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">⚖️</span>
+          <div class="option-title">Balanced</div>
+          <div class="option-desc">Mix of cushion and responsiveness</div>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="nextStep(2)">← Back</button>
+        <button class="btn-next" id="next-3" onclick="nextStep(4)" disabled>Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: PRIORITY -->
+    <div class="step" id="step-4">
+      <div class="question-label">Question 05 / 05</div>
+      <div class="question-text">What matters<br>most to you?</div>
+      <div class="options-grid">
+        <div class="option-card" onclick="select(this, 4, 'comfort')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">😌</span>
+          <div class="option-title">All-Day Comfort</div>
+          <div class="option-desc">Feet feel great from morning to night</div>
+        </div>
+        <div class="option-card" onclick="select(this, 4, 'performance')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">🏆</span>
+          <div class="option-title">Performance</div>
+          <div class="option-desc">Speed, efficiency, athletic edge</div>
+        </div>
+        <div class="option-card" onclick="select(this, 4, 'style')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">🔥</span>
+          <div class="option-title">Style & Looks</div>
+          <div class="option-desc">Head-turning design, fresh colorways</div>
+        </div>
+        <div class="option-card" onclick="select(this, 4, 'value')">
+          <div class="selected-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1" fill="none"/></svg></div>
+          <span class="option-icon">💰</span>
+          <div class="option-title">Best Value</div>
+          <div class="option-desc">Premium tech at an accessible price</div>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="nextStep(3)">← Back</button>
+        <button class="btn-next" id="next-4" onclick="showResults()" disabled>Find My Shoes →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results">
+  <div style="padding: 64px 48px 0;">
+    <div class="results-tag">Your Matches</div>
+    <div class="results-title" id="resultsTitle">YOUR PERFECT<br>MATCHES ARE HERE</div>
+    <p class="results-sub" id="resultsSub">Based on your preferences, here are our top picks.</p>
+  </div>
+
+  <div style="padding: 32px 48px 0;">
+    <div class="summary-bar" id="summaryBar"></div>
+  </div>
+
+  <div style="padding: 16px 48px 80px;">
+    <div class="shoes-grid" id="shoesGrid"></div>
+    <button class="btn-restart" onclick="restart()">← Start Over</button>
+  </div>
+</div>
+
+<script>
+const answers = { use: null, brands: [], budget: 150, cushion: null, priority: null };
+
+const SHOE_DB = [
+  // RUNNING
+  { name: "Adizero Evo SL", brand: "Adidas", price: 150, use: ["running"], foam: "Lightstrike Pro", cushion: ["responsive", "balanced"], priority: ["performance", "value"], emoji: "👟", rating: 4.9, reviews: "12.4k", desc: "The best value running shoe of 2025. Same elite Lightstrike Pro foam as their $500 racer at a fraction of the cost.", tags: ["Super Trainer", "Lightweight", "Versatile"], link: "https://www.adidas.com/us/adizero_evo_sl" },
+  { name: "Ultraboost 22", brand: "Adidas", price: 180, use: ["running", "walking"], foam: "Boost Foam", cushion: ["plush", "balanced"], priority: ["comfort", "style"], emoji: "👟", rating: 4.8, reviews: "34k", desc: "Iconic Boost foam with thousands of energy-returning capsules. The gold standard of all-day cushioning.", tags: ["Premium", "Iconic", "All-Day"], link: "https://www.adidas.com/us/ultraboost-22-shoes" },
+  { name: "Pegasus 41", brand: "Nike", price: 130, use: ["running", "training"], foam: "React + Air Zoom", cushion: ["balanced", "responsive"], priority: ["performance", "value"], emoji: "👟", rating: 4.7, reviews: "28k", desc: "Nike's most popular running shoe. Reliable, versatile, and trusted by millions of runners worldwide.", tags: ["Workhorse", "Reliable", "Versatile"], link: "https://www.nike.com/t/pegasus-41" },
+  { name: "React Infinity Run 4", brand: "Nike", price: 160, use: ["running", "walking"], foam: "Nike React", cushion: ["plush", "balanced"], priority: ["comfort", "performance"], emoji: "👟", rating: 4.7, reviews: "9.2k", desc: "Designed to reduce injury risk. Wide, stable base with super-soft React foam that never quits on long miles.", tags: ["Injury Prevention", "Soft", "Stable"], link: "https://www.nike.com/t/react-infinity-run-flyknit" },
+  { name: "Clifton 9", brand: "HOKA", price: 145, use: ["running", "walking"], foam: "CMEVA", cushion: ["plush", "balanced"], priority: ["comfort", "value"], emoji: "👟", rating: 4.8, reviews: "22k", desc: "The king of plush running shoes. Legendary cushioning that feels like running on clouds.", tags: ["Max Cushion", "Cloud-like", "Easy Miles"], link: "https://www.hoka.com/en-us/running/clifton-9/" },
+  { name: "Fresh Foam X 1080v15", brand: "New Balance", price: 165, use: ["running", "walking"], foam: "Fresh Foam X", cushion: ["plush", "balanced"], priority: ["comfort", "performance"], emoji: "👟", rating: 4.8, reviews: "15k", desc: "New Balance's most cushioned trainer. Ultra-plush Fresh Foam X midsole with a luxurious engineered knit upper.", tags: ["Ultra-plush", "Premium", "Long Runs"], link: "https://www.newbalance.com/pd/fresh-foam-x-1080v15" },
+  // WALKING
+  { name: "Air Max 270", brand: "Nike", price: 150, use: ["walking", "casual"], foam: "Air + Foam", cushion: ["plush", "balanced"], priority: ["comfort", "style"], emoji: "👟", rating: 4.6, reviews: "45k", desc: "Nike's largest Air unit ever (270°) delivers a bouncy, ultra-cushioned ride. An everyday icon.", tags: ["Iconic", "Air Unit", "Street Style"], link: "https://www.nike.com/t/air-max-270" },
+  { name: "Vomero Plus", brand: "Nike", price: 160, use: ["walking", "running"], foam: "ZoomX + SR-02", cushion: ["plush", "responsive"], priority: ["comfort", "performance"], emoji: "👟", rating: 4.7, reviews: "6.1k", desc: "Nike's plushest everyday trainer. Thick ZoomX foam that's pillowy soft but still packed with energy return.", tags: ["Super Plush", "ZoomX", "Everyday"], link: "https://www.nike.com/t/vomero" },
+  { name: "NMD R1", brand: "Adidas", price: 130, use: ["walking", "casual"], foam: "Boost Foam", cushion: ["responsive", "balanced"], priority: ["style", "comfort"], emoji: "👟", rating: 4.5, reviews: "31k", desc: "Streetwear icon meets Boost cushioning. Lightweight, stylish, and surprisingly comfortable all day.", tags: ["Streetwear", "Boost", "Lightweight"], link: "https://www.adidas.com/us/nmd_r1-shoes" },
+  { name: "Bondi 8", brand: "HOKA", price: 165, use: ["walking", "running"], foam: "CMEVA Max", cushion: ["plush"], priority: ["comfort"], emoji: "👟", rating: 4.8, reviews: "18k", desc: "HOKA's most cushioned shoe ever. Ideal for people on their feet all day — nurses, teachers, commuters.", tags: ["Max Cushion", "Standing All Day", "Recovery"], link: "https://www.hoka.com/en-us/running/bondi-8/" },
+  // BASKETBALL
+  { name: "LeBron XXI", brand: "Nike", price: 200, use: ["basketball"], foam: "Air Zoom + Cushlon", cushion: ["plush", "responsive"], priority: ["performance", "comfort"], emoji: "👟", rating: 4.6, reviews: "4.2k", desc: "LeBron's signature shoe built for power and explosiveness. Max cushioning for big bodies and high-impact play.", tags: ["Power", "Max Cushion", "Signature"], link: "https://www.nike.com/lebron" },
+  { name: "Trae Young 3", brand: "Adidas", price: 130, use: ["basketball"], foam: "Bounce Pro", cushion: ["responsive", "firm"], priority: ["performance", "value"], emoji: "👟", rating: 4.5, reviews: "2.8k", desc: "Built for quick guards. Lightweight Bounce Pro foam with sharp ankle support for fast lateral cuts.", tags: ["Guards", "Lightweight", "Quick Cuts"], link: "https://www.adidas.com/us/basketball" },
+  // TRAINING
+  { name: "Metcon 9", brand: "Nike", price: 130, use: ["training"], foam: "React + Firm Heel", cushion: ["firm", "balanced"], priority: ["performance", "value"], emoji: "👟", rating: 4.7, reviews: "19k", desc: "Nike's #1 training shoe. Stable heel for lifting, cushioned forefoot for cardio. The complete gym shoe.", tags: ["Lifting", "HIIT", "Versatile"], link: "https://www.nike.com/t/metcon-9" },
+  { name: "Dropset 3", brand: "Adidas", price: 120, use: ["training"], foam: "Lightstrike", cushion: ["firm", "balanced"], priority: ["performance", "value"], emoji: "👟", rating: 4.6, reviews: "7.5k", desc: "Engineered for the gym. Wide heel base for stability during heavy lifts with cushion for agility work.", tags: ["Stability", "Lifting", "Cross-Training"], link: "https://www.adidas.com/us/training" },
+  // CASUAL
+  { name: "Air Force 1 '07", brand: "Nike", price: 115, use: ["casual", "walking"], foam: "Nike Air", cushion: ["balanced", "firm"], priority: ["style", "comfort"], emoji: "👟", rating: 4.7, reviews: "89k", desc: "The most iconic sneaker ever made. Clean, classic, and pairs with everything. The ultimate casual shoe.", tags: ["Iconic", "Classic", "Versatile"], link: "https://www.nike.com/t/air-force-1-07" },
+  { name: "Stan Smith", brand: "Adidas", price: 100, use: ["casual", "walking"], foam: "OrthoLite", cushion: ["balanced"], priority: ["style", "value"], emoji: "👟", rating: 4.6, reviews: "62k", desc: "A timeless tennis-inspired classic. Minimal, clean design with OrthoLite cushioning. Effortlessly stylish.", tags: ["Minimalist", "Timeless", "Eco-Friendly"], link: "https://www.adidas.com/us/stan-smith-shoes" },
+  { name: "990v6", brand: "New Balance", price: 185, use: ["casual", "walking"], foam: "ENCAP + ABZORB", cushion: ["plush", "balanced"], priority: ["comfort", "style"], emoji: "👟", rating: 4.8, reviews: "11k", desc: "The 'dad shoe' turned fashion icon. Unmatched comfort from ENCAP and ABZORB cushioning. Made in USA.", tags: ["Premium", "Made in USA", "Dad Core"], link: "https://www.newbalance.com/pd/990v6" },
+  // HIKING / TRAIL
+  { name: "Pegasus Trail 5", brand: "Nike", price: 130, use: ["hiking"], foam: "React + ZoomAir", cushion: ["balanced", "responsive"], priority: ["performance", "value"], emoji: "👟", rating: 4.5, reviews: "5.3k", desc: "React foam meets trail-ready traction. Multi-surface grip with the comfort of a road runner.", tags: ["Trail", "Multi-Surface", "Lightweight"], link: "https://www.nike.com/t/pegasus-trail-5" },
+  { name: "Terrex Agravic Speed Ultra", brand: "Adidas", price: 200, use: ["hiking"], foam: "Lightstrike Pro", cushion: ["responsive", "balanced"], priority: ["performance", "comfort"], emoji: "👟", rating: 4.7, reviews: "3.1k", desc: "Elite trail running performance with Lightstrike Pro foam. For serious hikers and trail runners.", tags: ["Elite Trail", "Responsive", "Durable"], link: "https://www.adidas.com/us/terrex" },
+];
+
+function select(el, step, value) {
+  const grid = el.parentElement;
+  grid.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  if (step === 0) answers.use = value;
+  if (step === 3) answers.cushion = value;
+  if (step === 4) answers.priority = value;
+  const btn = document.getElementById(`next-${step}`);
+  if (btn) btn.disabled = false;
+}
+
+function toggleBrand(el, brand) {
+  if (brand === 'Any') {
+    document.querySelectorAll('.brand-pill').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+    answers.brands = ['Any'];
+  } else {
+    const anyPill = [...document.querySelectorAll('.brand-pill')].find(p => p.textContent === 'No Preference');
+    if (anyPill) anyPill.classList.remove('selected');
+    answers.brands = answers.brands.filter(b => b !== 'Any');
+    el.classList.toggle('selected');
+    if (el.classList.contains('selected')) {
+      answers.brands.push(brand);
+    } else {
+      answers.brands = answers.brands.filter(b => b !== brand);
+    }
+  }
+  document.getElementById('next-1').disabled = answers.brands.length === 0;
+}
+
+function updateBudget(val) {
+  answers.budget = parseInt(val);
+  document.getElementById('budgetDisplay').textContent = `$${val}`;
+}
+
+let currentStep = 0;
+
+function nextStep(step) {
+  document.getElementById(`step-${currentStep}`).classList.remove('active');
+  document.getElementById(`step-${step}`).classList.add('active');
+  currentStep = step;
+  updateProgress(step);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress(step) {
+  for (let i = 0; i < 5; i++) {
+    const seg = document.getElementById(`seg${i}`);
+    seg.className = 'progress-segment';
+    if (i < step) seg.classList.add('done');
+    else if (i === step) seg.classList.add('active');
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-section').style.display = 'none';
+  const resultsEl = document.getElementById('results');
+  resultsEl.style.display = 'block';
+
+  // Filter shoes
+  let matches = SHOE_DB.filter(shoe => {
+    const useMatch = shoe.use.includes(answers.use);
+    const budgetMatch = shoe.price <= answers.budget;
+    const brandMatch = answers.brands.includes('Any') || answers.brands.some(b => b === shoe.brand);
+    const cushionMatch = !answers.cushion || shoe.cushion.includes(answers.cushion);
+    const priorityMatch = !answers.priority || shoe.priority.includes(answers.priority);
+    return useMatch && budgetMatch && (brandMatch || answers.brands.length === 0);
+  });
+
+  // Score matches
+  matches = matches.map(shoe => {
+    let score = 0;
+    if (shoe.cushion.includes(answers.cushion)) score += 2;
+    if (shoe.priority.includes(answers.priority)) score += 2;
+    if (answers.brands.includes(shoe.brand)) score += 1;
+    return { ...shoe, score };
+  }).sort((a, b) => b.score - a.score);
+
+  if (matches.length === 0) {
+    matches = SHOE_DB.filter(s => s.use.includes(answers.use)).slice(0, 3);
+  }
+
+  // Summary bar
+  const useLabels = { running: 'Running', walking: 'Walking/Everyday', basketball: 'Basketball', training: 'Training/Gym', casual: 'Casual/Fashion', hiking: 'Trail/Hiking' };
+  document.getElementById('summaryBar').innerHTML = `
+    <div class="summary-item"><span class="summary-key">Use Case</span><span class="summary-val">${useLabels[answers.use] || answers.use}</span></div>
+    <div class="summary-item"><span class="summary-key">Brands</span><span class="summary-val">${answers.brands.join(', ') || 'Any'}</span></div>
+    <div class="summary-item"><span class="summary-key">Budget</span><span class="summary-val">Up to $${answers.budget}</span></div>
+    <div class="summary-item"><span class="summary-key">Cushion</span><span class="summary-val">${answers.cushion || 'Any'}</span></div>
+    <div class="summary-item"><span class="summary-key">Priority</span><span class="summary-val">${answers.priority || 'Any'}</span></div>
+    <div class="summary-item"><span class="summary-key">Matches Found</span><span class="summary-val">${matches.length} shoes</span></div>
+  `;
+
+  // Render shoes
+  const grid = document.getElementById('shoesGrid');
+  grid.innerHTML = matches.slice(0, 6).map((shoe, i) => `
+    <div class="shoe-card ${i === 0 ? 'top-pick' : ''}">
+      <div class="shoe-image-area">${shoe.emoji}</div>
+      <div class="shoe-body">
+        <div class="shoe-brand">${shoe.brand}</div>
+        <div class="shoe-name">${shoe.name}</div>
+        <div class="shoe-price">$${shoe.price}</div>
+        <div class="shoe-foam">${shoe.foam}</div>
+        <div class="shoe-desc">${shoe.desc}</div>
+        <div class="shoe-tags">${shoe.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        <div class="shoe-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-score">${shoe.rating}</span>
+          <span class="rating-count">(${shoe.reviews} reviews)</span>
+        </div>
+        <a class="btn-shop" href="${shoe.link}" target="_blank">Shop Now →</a>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('resultsTitle').textContent = matches.length > 0
+    ? `WE FOUND ${matches.length}\nPERFECT MATCHES`
+    : 'YOUR TOP\nSHOE PICKS';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restart() {
+  answers.use = null; answers.brands = []; answers.budget = 150; answers.cushion = null; answers.priority = null;
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz-section').style.display = 'block';
+  document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.brand-pill').forEach(p => p.classList.remove('selected'));
+  document.getElementById('budgetSlider').value = 150;
+  document.getElementById('budgetDisplay').textContent = '$150';
+  document.querySelectorAll('.btn-next').forEach(b => { if (b.id !== 'btn-next-2') b.disabled = true; });
+  document.getElementById('step-0').classList.add('active');
+  document.querySelectorAll('.step').forEach((s, i) => { if (i !== 0) s.classList.remove('active'); });
+  currentStep = 0;
+  updateProgress(0);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
